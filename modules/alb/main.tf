@@ -1,16 +1,16 @@
+# ───────────────────────────────────────────
+# ALB SECURITY GROUP
+# ───────────────────────────────────────────
 resource "aws_security_group" "alb_sg" {
   name        = "${var.alb_name}-sg"
   description = "Security group for ALB"
   vpc_id      = var.vpc_id
 
-  dynamic "ingress" {
-    for_each = var.ingress_cidrs
-    content {
-      from_port   = var.listener_port
-      to_port     = var.listener_port
-      protocol    = "tcp"
-      cidr_blocks = [ingress.value]
-    }
+  ingress {
+    from_port   = var.listener_port
+    to_port     = var.listener_port
+    protocol    = "tcp"
+    cidr_blocks = var.alb_ingress_cidrs
   }
 
   egress {
@@ -19,45 +19,41 @@ resource "aws_security_group" "alb_sg" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
-
-  tags = {
-    Name = "${var.alb_name}-sg"
-  }
 }
 
+# ───────────────────────────────────────────
+# ALB
+# ───────────────────────────────────────────
 resource "aws_lb" "this" {
   name               = var.alb_name
   load_balancer_type = "application"
+  subnets            = var.public_subnets
   security_groups    = [aws_security_group.alb_sg.id]
-  subnets            = var.public_subnet_ids
 
   tags = {
     Name = var.alb_name
   }
 }
 
+# ───────────────────────────────────────────
+# Target Group
+# ───────────────────────────────────────────
 resource "aws_lb_target_group" "this" {
   name        = "${var.alb_name}-tg"
-  port        = 80
+  port        = var.target_port
   protocol    = "HTTP"
-  target_type = "ip"
   vpc_id      = var.vpc_id
+  target_type = "ip"
 
   health_check {
-    enabled             = true
-    healthy_threshold   = 3
-    unhealthy_threshold = 3
-    interval            = 30
-    matcher             = "200-399"
-    path                = var.health_check_path
-  }
-
-  tags = {
-    Name = "${var.alb_name}-tg"
+    path = var.health_check_path
   }
 }
 
-resource "aws_lb_listener" "http" {
+# ───────────────────────────────────────────
+# Listener
+# ───────────────────────────────────────────
+resource "aws_lb_listener" "this" {
   load_balancer_arn = aws_lb.this.arn
   port              = var.listener_port
   protocol          = "HTTP"

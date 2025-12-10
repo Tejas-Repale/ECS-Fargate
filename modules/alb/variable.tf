@@ -1,32 +1,27 @@
-variable "vpc_id" {
-  description = "VPC ID"
-  type        = string
-}
-
-variable "public_subnet_ids" {
-  description = "List of public subnet IDs for ALB"
-  type        = list(string)
-}
-
 variable "alb_name" {
-  description = "Name of the ALB"
-  type        = string
+  type = string
+}
+
+variable "public_subnets" {
+  type = list(string)
+}
+
+variable "vpc_id" {
+  type = string
+}
+
+variable "alb_ingress_cidrs" {
+  type = list(string)
 }
 
 variable "listener_port" {
-  description = "Listener port for ALB"
-  type        = number
-  default     = 80
+  type = number
+}
+
+variable "target_port" {
+  type = number
 }
 
 variable "health_check_path" {
-  description = "Health check path for target group"
-  type        = string
-  default     = "/"
-}
-
-variable "ingress_cidrs" {
-  description = "CIDR blocks allowed to access ALB"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
+  type = string
 }

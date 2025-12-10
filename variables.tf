@@ -1,17 +1,17 @@
+# Region & Networking
+
 variable "region" {
   description = "AWS region"
-  type        = string
   default     = "ap-south-1"
 }
 
 variable "vpc_cidr" {
-  description = "CIDR for main VPC"
-  type        = string
+  description = "CIDR block for VPC"
   default     = "10.0.0.0/16"
 }
 
 variable "public_subnets" {
-  description = "Map of AZ => CIDR for public subnets"
+  description = "Public subnets mapped to AZs"
   type        = map(string)
   default = {
     "ap-south-1a" = "10.0.1.0/24"
@@ -19,28 +19,27 @@ variable "public_subnets" {
   }
 }
 
-variable "task_execution_role_name" {
-  description = "ECS task execution role name"
-  type        = string
-  default     = "ecsTaskExecutionRole"
+variable "private_subnets" {
+  description = "Private subnets mapped to AZs"
+  type        = map(string)
+  default = {
+    "ap-south-1a" = "10.0.11.0/24"
+    "ap-south-1b" = "10.0.12.0/24"
+  }
 }
 
+
+# ALB Configuration
+
+
 variable "alb_name" {
-  description = "Name of the ALB"
-  type        = string
-  default     = "ecs-fargate-alb"
+  description = "Name of the Application Load Balancer"
+  default     = "ecs-private-alb"
 }
 
 variable "alb_listener_port" {
-  description = "ALB listener port"
-  type        = number
+  description = "Port for ALB listener"
   default     = 80
-}
-
-variable "health_check_path" {
-  description = "ALB Target Group health check path"
-  type        = string
-  default     = "/"
 }
 
 variable "alb_ingress_cidrs" {
@@ -49,38 +48,46 @@ variable "alb_ingress_cidrs" {
   default     = ["0.0.0.0/0"]
 }
 
+variable "health_check_path" {
+  description = "Path for ALB health checks"
+  default     = "/"
+}
+
+
+# ECS / Fargate Configuration
+
+
 variable "ecs_cluster_name" {
-  description = "Name of ECS cluster"
-  type        = string
-  default     = "fargate-cluster"
+  description = "ECS Cluster Name"
+  default     = "fargate-private-cluster"
+}
+
+variable "task_execution_role_name" {
+  description = "IAM Role for ECS Task Execution"
+  default     = "ecsTaskExecutionRole"
 }
 
 variable "task_cpu" {
-  description = "CPU units for Fargate task"
-  type        = string
+  description = "Task CPU units"
   default     = "256"
 }
 
 variable "task_memory" {
-  description = "Memory for Fargate task (MB)"
-  type        = string
+  description = "Task memory"
   default     = "512"
 }
 
 variable "container_image" {
-  description = "Container image for ECS service"
-  type        = string
+  description = "Container image to run inside ECS Task"
   default     = "nginx:latest"
 }
 
 variable "container_port" {
   description = "Container port to expose"
-  type        = number
   default     = 80
 }
 
 variable "desired_count" {
-  description = "Number of tasks in ECS service"
-  type        = number
+  description = "Number of ECS tasks to run"
   default     = 1
 }
